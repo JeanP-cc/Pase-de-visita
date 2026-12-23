@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3450a1"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}main{padding-top:calc(14px + env(safe-area-inset-top,0px))!important}</style>
+<title>Pase de visita</title>
+<style>
+/* Layout: columna única de hoja de enfermería; la cama es el ancla de cada fila; pestañas abajo */
+:root{--bg:#f3f5f8;--card:#fff;--fg:#17202e;--mut:#5b6678;--line:#d8dee8;--acc:#3450a1;--accfg:#fff;--warn:#a8341f;--warnbg:#fbe9e5;--ok:#1f6b4a;--f:'IBM Plex Sans',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151d;--card:#1a202b;--fg:#e8ecf4;--mut:#9aa5b8;--line:#2e3747;--acc:#93aaf5;--accfg:#10162a;--warn:#ff9c87;--warnbg:#3a201c;--ok:#7fd1a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151d;--card:#1a202b;--fg:#e8ecf4;--mut:#9aa5b8;--line:#2e3747;--acc:#93aaf5;--accfg:#10162a;--warn:#ff9c87;--warnbg:#3a201c;--ok:#7fd1a8;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--f)}
+*{box-sizing:border-box}
+main{max-width:640px;margin:0 auto;padding-block:14px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 0 8px}
+p{margin:4px 0}.mut{color:var(--mut);font-size:13px}.mono{font-family:var(--m);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;min-width:0;overflow-wrap:anywhere}
+.pt{display:flex;gap:12px;cursor:pointer;width:100%;text-align:left;color:inherit;font:inherit}
+.bed{font:600 17px var(--m);color:var(--acc);min-width:44px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{font:500 14px var(--f);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:9px 12px;cursor:pointer;display:inline-block}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px var(--f);width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.task input{width:22px;height:22px;flex:none}.task div{flex:1;min-width:0}.done span{text-decoration:line-through;color:var(--mut)}
+.urg{background:var(--warnbg);color:var(--warn);border-radius:4px;padding:0 6px;font-size:12px;font-weight:600}
+.al{color:var(--warn);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font:13px var(--m);width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.thumbs img{width:100%;border-radius:6px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav button{flex:1;max-width:200px;min-width:0;border-color:transparent;font-size:12px;padding:10px 2px}
+#zoom{position:fixed;inset:0;background:#000e;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}#zoom img{max-height:100%}#zoom[hidden]{display:none}
+header{border-bottom:3px solid var(--acc);padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+header b{font-size:17px}header span{color:var(--mut);font-size:13px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .card{margin:0;text-align:center}.stats strong{display:block;font:600 24px var(--m)}
+pre{white-space:pre-wrap;font:13px var(--m);margin:0}
+</style>
+</head><body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="zoom" hidden><img alt="Imagen ampliada"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+/* ---------- lectura del texto ---------- */
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+const iso=s=>{const m=String(s).match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
+const dmy=s=>s?s.split('-').reverse().join('/'):'sin fecha';
+/* formato "Notas médicas y prescripción" del IMSS */
+function parseIMSS(text){
+  const r={nombre:'',nss:'',agregado:'',edad:'',peso:'',cama:'',alergias:'',nac:'',signos:'',resumen:[],dx:[],notas:[],labs:[],img:[],plan:[],avisos:[]};
+  const all=text.split('\n').map(l=>l.trim()).filter(Boolean),body=[],nss=new Set();let head=false;
+  for(const l of all){
+    let m;
+    if(m=l.match(/\bNSS\s+(\d{10,11})/))nss.add(m[1]);
+    if(m=l.match(/AGREGADO M\.\s*(\S+)/))r.agregado=m[1];
+    if(m=l.match(/\bNOMBRE\s+(?!DEL )(.+)$/))r.nombre=m[1].trim();
+    if(m=l.match(/CAMA No\.\s*(\S+)\s+HOJA/))r.cama=m[1];
+    if(m=l.match(/FECHA DE NACIMIENTO\s+([\d\/]+)/))r.nac=m[1];
+    if(/^INSTITUTO MEXICANO DEL SEGURO/.test(l)){head=true;continue}
+    if(head){if(/CAMA No\..*HOJA No/.test(l))head=false;continue}
+    body.push(l);
+  }
+  r.nss=[...nss][0]||'';
+  if(nss.size>1)r.avisos.push('El PDF trae más de un NSS. Puede mezclar pacientes: revisa antes de guardar.');
+  if(head)r.avisos.push('No se reconoció un encabezado. Compara contra el original.');
+  const one=re=>{for(const l of body){const m=l.match(re);if(m)return m[1].trim()}return ''};
+  r.edad=one(/NOMBRE DEL PACIENTE:.*?(\d+\s*(?:AÑOS|MESES|DIAS|DÍAS))/);
+  const am=one(/ALERGIAS MEDICAMENTOSAS:\s*(.+)/),aa=one(/ALERGIAS ALIMENTARIAS:\s*(.+)/);
+  r.alergias=[am&&'Medicamentos: '+am,aa&&'Alimentos: '+aa].filter(Boolean).join(' · ');
+  r.signos=one(/^FECHA Y HORA\s+(.+)/);
+  const fecha=iso(r.signos);
+  const H=[['hf',/^ANTECEDENTES HEREDO/],['npat',/^ANTECEDENTES PERSONALES NO/],['pat',/^ANTECEDENTES PERSONALES PAT/],['cro',/^CR[OÓ]NICO.?DEGENERATIVOS/],['pa',/^PADECIMIENTO ACTUAL/],['sub',/^SUBJETIVO/],['ef',/^EXPLORACI[OÓ]N F[IÍ]SICA/],['lab',/^LABORATORIOS/],['img',/^IMAGEN\b/],['idx',/^IDX/],['an',/^(AN[AÁ]LISIS|PLAN\b)/]];
+  const s={};let sec='',inNote=false,nota=[],tipo='ingreso',bib=false;
+  body.forEach((l,i)=>{
+    const t=l.match(/^NOTA DE (INGRESO|EVOLUCI[OÓ]N|URGENCIAS|VALORACI[OÓ]N)/);
+    if(t){inNote=true;tipo=norm(t[1]).toLowerCase();nota.push(l);return}
+    if(/^REVISI[OÓ]N BIBLIOGR/.test(l)){bib=true;inNote=false;return}
+    if(/^DIAGN[OÓ]STICO$/.test(l)){inNote=false;bib=false;if(body[i+1])(s.cie||(s.cie=[])).push(body[i+1]);return}
+    if(!inNote||bib)return;
+    if(/^(BECARIO|M[EÉ]DICO|C[EÉ]DULA)\b/.test(l))return;
+    nota.push(l);
+    const k=H.find(x=>x[1].test(l));
+    if(k){sec=k[0];l=l.replace(k[1],'').replace(/^[^:]{0,12}:\s*/,'').trim();if(!l)return}
+    if(sec)(s[sec]||(s[sec]=[])).push(l);
+  });
+  const j=k=>(s[k]||[]).join(' ').trim();
+  if(nota.length)r.notas.push({fecha,tipo,texto:nota.join('\n')});
+  else r.avisos.push('No se encontró el inicio de la nota. Captura los datos a mano.');
+  r.dx=j('idx').split(/\s\+(?:\s|$)/).map(x=>x.trim()).filter(Boolean);
+  const ing=one(/DIAGN[OÓ]STICO DE INGRESO:\s*(.+)/);
+  if(!r.dx.length&&ing)r.dx=[ing];
+  for(const chunk of j('lab').split(/(?=\d{2}\/\d{2}\/\d{4})/)){
+    const f=iso(chunk);if(!f)continue;
+    for(const it of chunk.slice(10).split(/,\s+|;\s*/)){
+      const x=it.replace(/·/g,'').replace(/[.\s]+$/,'').trim();if(!x)continue;
+      const m=x.match(/^(.*?[^\d\s<>])\s+([<>]?\s?\d+(?:\.\d+)?)\s*(%)?$/);
+      if(m)r.labs.push({n:m[1],v:m[2].replace(/\s/g,''),u:m[3]||'',min:'',max:'',fecha:f});else r.avisos.push('Resultado sin leer: '+x);
+    }
+  }
+  for(const c of j('img').split('·')){const m=c.trim().match(/^(.*?)\s*(\d{2}\/\d{2}\/\d{4})\s*(.*)$/);if(m)r.img.push({fecha:iso(m[2]),titulo:m[1],texto:m[3]});else if(c.trim())r.img.push({fecha:'',titulo:'Imagen',texto:c.trim()})}
+  const add=(titulo,texto)=>{if(texto)r.resumen.push({titulo,texto})};
+  add('Padecimiento actual',j('pa'));
+  add('Crónicos y tratamiento previo',j('cro').replace(/\s*·\s*/g,'\n').trim());
+  add('Exploración física',j('ef'));
+  add('Análisis y plan',j('an'));
+  add('Diagnósticos codificados',[ing,...(s.cie||[])].filter(Boolean).join('\n'));
+  r.plan=j('an').split(/(?<=\.)\s+/).filter(x=>/VALORACI[OÓ]N POR|TRATAMIENTO DE|MANEJO|SOLICIT|VIGILAR|DESBRID|CULTIVO|CURACI|INTERCONSULTA/i.test(x)).map(x=>x.slice(Math.max(0,x.search(/SE CONSIDERA|SE SOLICITA/i))));
+  return r;
+}
+function parse(text){
+  if(/AGREGADO M\./.test(text)&&/NOTAS M[EÉ]DICAS/.test(text))return parseIMSS(text);
+  const r={nombre:'',nss:'',agregado:'',edad:'',peso:'',cama:'',alergias:'',dx:[],notas:[],labs:[],img:[],plan:[],avisos:[]};
+  const F={NOMBRE:'nombre','NOMBRE DEL PACIENTE':'nombre',PACIENTE:'nombre',NSS:'nss','NUMERO DE SEGURIDAD SOCIAL':'nss',AGREGADO:'agregado','AGREGADO MEDICO':'agregado',EDAD:'edad',PESO:'peso',CAMA:'cama',ALERGIAS:'alergias'};
+  let sec='',nota=null,fechaLab='',est=null,nssSet=new Set();
+  for(const raw of text.split('\n')){
+    const line=raw.trim(); if(!line)continue; const N=norm(line);
+    let m;
+    if(m=N.match(/^NOTA (DE )?(EVOLUCION|INGRESO|URGENCIAS)/)){nota={fecha:iso(line),tipo:m[2].toLowerCase(),texto:''};r.notas.push(nota);sec='nota';continue}
+    if(/^(RESULTADOS DE )?LABORATORIOS?\b/.test(N)){sec='lab';fechaLab=iso(line);continue}
+    if(/^(IMAGEN|ESTUDIO DE IMAGEN|RADIOGRAFIA|ULTRASONIDO|TOMOGRAFIA|RESONANCIA)\b/.test(N)){est={fecha:iso(line),titulo:line.replace(/\s*[-–:]?\s*\d{1,2}[\/-]\d{1,2}[\/-]\d{4}.*/,''),texto:''};r.img.push(est);sec='img';continue}
+    if(m=N.match(/^DIAGNOSTICOS?\b[^:]*:?/)){sec='dx';const rest=line.slice(m[0].length).trim();if(rest)r.dx.push(rest);continue}
+    if(sec!=='nota'){
+      // varias etiquetas en un renglón, con uno o más espacios entre ellas
+      const hits=[...line.matchAll(/(nombre del paciente|nombre|paciente|n[uú]mero de seguridad social|nss|agregado m[eé]dico|agregado|edad|peso|cama|alergias)\s*:/gi)];
+      if(hits.length&&hits[0].index===0){
+        hits.forEach((x,i)=>{const f=F[norm(x[1])],v=line.slice(x.index+x[0].length,hits[i+1]?.index).replace(/[\s|]+$/,'').trim();if(!v)return;if(f==='nss')nssSet.add(v.replace(/\D/g,''));r[f]=v});
+        if(sec==='dx')sec='';continue}
+    }
+    if(sec==='nota'&&/^PLAN\b/.test(N)){nota.enPlan=true}
+    else if(sec==='nota'&&/^(SUBJETIVO|OBJETIVO|ANALISIS)\b/.test(N)){nota.enPlan=false}
+    if(sec==='dx')r.dx.push(line.replace(/^(\d+[.)]|[-•*])\s*/,''));
+    else if(sec==='nota'){nota.texto+=line+'\n';if(nota.enPlan){const t=line.replace(/^PLAN\s*:?\s*/i,'').replace(/^(\d+[.)]|[-•*])\s*/,'');if(t)r.plan.push({t,fecha:nota.fecha})}}
+    else if(sec==='lab'){
+      m=line.match(/^(.+?)[\s:]+([<>]?\d+(?:[.,]\d+)?)\s*([^\d\s]\S*|10\S+)?\s*(?:\(?\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*\)?)?$/);
+      if(m)r.labs.push({n:m[1].trim(),v:m[2],u:m[3]||'',min:m[4]||'',max:m[5]||'',fecha:fechaLab});
+      else r.avisos.push('Renglón de laboratorio sin leer: '+line);
+    }else if(sec==='img')est.texto+=line+' ';
+  }
+  r.nss=r.nss.replace(/[^\d]/g,'');
+  if(nssSet.size>1)r.avisos.unshift('El PDF trae más de un NSS. Puede mezclar pacientes: revisa antes de guardar.');
+  // solo las indicaciones de la nota más reciente
+  const last=r.plan.map(p=>p.fecha).sort().pop();r.plan=r.plan.filter(p=>p.fecha===last).map(p=>p.t);
+  return r;
+}
+</script>
+<script>
+/* ---------- datos ---------- */
+const KEY='pase-ped-v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const task=(t,tipo,urg)=>({id:uid(),t,tipo,urg:!!urg,done:false});
+const demo=()=>({demo:true,pts:[
+ {id:'e1',nombre:'Paciente Ejemplo Uno',nss:'00000000001',agregado:'3M2025OR',edad:'11 meses',peso:'9.2 kg',cama:'301',alergias:'Negadas',dx:['Bronquiolitis','Deshidratación leve'],
+  notas:[{fecha:'2026-12-23',tipo:'evolucion',texto:'Análisis: Menor dificultad respiratoria, tolera vía oral parcial.\nPlan: Vigilar saturación. Valorar retiro de oxígeno.'},{fecha:'2026-12-22',tipo:'ingreso',texto:'Ingresa por dificultad respiratoria de 2 días de evolución.'}],
+  labs:[{n:'Leucocitos',v:'14.8',u:'10^3/uL',min:'6',max:'17',fecha:'2026-12-22'},{n:'Sodio',v:'133',u:'mEq/L',min:'135',max:'145',fecha:'2026-12-22'},{n:'Sodio',v:'137',u:'mEq/L',min:'135',max:'145',fecha:'2026-12-23'}],
+  img:[{fecha:'2026-12-22',titulo:'Radiografía de tórax',texto:'Dato ficticio: sobredistensión, sin consolidación.'}],fotos:[],
+  tasks:[task('Revisar saturación sin oxígeno','pase',1),task('Solicitar control de electrolitos','dia'),task('Balance hídrico 02:00','guardia')]},
+ {id:'e2',nombre:'Paciente Ejemplo Dos',nss:'00000000002',agregado:'2F2019OR',edad:'7 años',peso:'23 kg',cama:'304',alergias:'Penicilina',dx:['Apendicitis en posoperatorio'],notas:[],labs:[],img:[],fotos:[],tasks:[task('Revisar herida y tolerancia oral','pase')]}]});
+let db,clave=null,salt=null,view={tab:'ini'},draft=null,msg='';
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+let cola=Promise.resolve(),nueva=false;
+function save(){cola=cola.then(async()=>{try{
+  let out=JSON.stringify(db);
+  if(clave){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},clave,new TextEncoder().encode(out));out=JSON.stringify({enc:1,s:b64(salt),iv:b64(iv),c:b64(new Uint8Array(c))})}
+  localStorage.setItem(KEY,out)}catch(e){msg='No se pudo guardar en este dispositivo (memoria llena o bloqueada). No confíes en que quede guardado.';render()}})}
+/* ---------- vistas ---------- */
+const $=s=>document.querySelector(s);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIPOS={pase:'Pase de visita',dia:'Solicitudes del día',guardia:'Guardia'};
+const cabecera=()=>`<header><b>Pase de visita</b><span>${new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</span></header>`;
+function inicio(){
+  const all=porCama().flatMap(p=>p.tasks.filter(t=>!t.done).map(t=>({p,t}))),urg=all.filter(x=>x.t.urg);
+  return `<div class="stats"><div class="card"><strong>${db.pts.length}</strong>pacientes</div><div class="card"><strong>${all.length}</strong>pendientes</div><div class="card"><strong class="${urg.length?'al':''}">${urg.length}</strong>urgentes</div></div>
+  <h2>Urgentes</h2><div class="card">${urg.map(x=>taskHTML(x.p,x.t,1)).join('')||'<p class="mut">Sin urgentes registrados.</p>'}</div>
+  <h2>Por momento</h2>${Object.entries(TIPOS).map(([k,v])=>`<button class="card pt" data-a="ir" data-v="${k}"><span class="bed">${all.filter(x=>x.t.tipo===k).length}</span><span>${v}</span></button>`).join('')}
+  <p class="row"><button class="pri" data-a="tab" data-v="imp">Importar PDF</button><button data-a="nuevo">Capturar paciente a mano</button></p>`}
+const porCama=()=>[...db.pts].sort((a,b)=>String(a.cama).localeCompare(String(b.cama),'es',{numeric:true}));
+const taskHTML=(p,t,conPx)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" id="c${t.id}" data-chk="${p.id}:${t.id}" ${t.done?'checked':''} aria-label="Hecho"><div><span>${h(t.t)}</span> ${t.urg&&!t.done?'<b class="urg">Urgente</b>':''}<div class="mut">${conPx?`Cama ${h(p.cama)} · ${h(p.nombre)}`:TIPOS[t.tipo]}</div></div><button data-a="deltask" data-v="${p.id}:${t.id}" aria-label="Borrar pendiente">✕</button></div>`;
+const fuera=l=>{const v=parseFloat(String(l.v).replace(/[<>]/,'').replace(',','.'));return l.min&&(v<+l.min?'↓':v>+l.max?'↑':'')||''};
+function labsHTML(p){
+  if(!p.labs.length)return '<p class="mut">Sin laboratorios.</p>';
+  const fs=[...new Set(p.labs.map(l=>l.fecha))].sort().slice(-4),ns=[...new Set(p.labs.map(l=>l.n))];
+  return `<div class="card scroll"><table><tr><th>Estudio</th>${fs.map(f=>`<th>${f?dmy(f).slice(0,5):'s/f'}</th>`).join('')}</tr>${ns.map(n=>{const x=p.labs.filter(l=>l.n===n),ref=x[x.length-1];return `<tr><td>${h(n)}<div class="mut">${h(ref.u)} ${ref.min?h(ref.min+'–'+ref.max):''}</div></td>${fs.map(f=>{const l=x.filter(l=>l.fecha===f).pop();return l?`<td class="${fuera(l)?'al':''}">${h(l.v)} ${fuera(l)}</td>`:'<td>·</td>'}).join('')}</tr>`}).join('')}</table></div><p class="mut">Las flechas usan el rango impreso en el PDF. Sin rango, no se marca nada.</p>`}
+const SOAP={s:'Subjetivo',o:'Objetivo (signos vitales, exploración)',a:'Análisis',p:'Plan (una indicación por renglón)'};
+const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const notaHTML=p=>`<h2>Nueva nota de evolución</h2><div class="card"><p class="mut">Para dictar, toca un campo y usa el micrófono del teclado. El audio puede procesarse fuera del teléfono: no dictes nombre ni NSS.</p>${Object.entries(SOAP).map(([k,v])=>`<label for="n_${k}">${v}</label><textarea id="n_${k}" data-n="${k}" rows="3">${h(p.borrador?.[k])}</textarea>`).join('')}<label class="row"><input type="checkbox" id="n_pend" style="width:20px"> Pasar el plan a pendientes</label><p><button class="pri" data-a="nota">Guardar nota</button></p></div>`;
+const notaTxt=n=>`Nota de ${n.tipo==='evolucion'?'evolución':n.tipo} ${dmy(n.fecha)}\n${n.texto}`;
+function entrega(){return porCama().map(p=>{const pend=p.tasks.filter(t=>!t.done);return `CAMA ${p.cama||'?'} · ${p.nombre} · NSS ${p.nss} ${p.agregado}\n${p.edad} · ${p.peso} · Alergias: ${p.alergias||'sin dato'}\nDx: ${p.dx.join('; ')||'sin dato'}\nPendientes:\n${pend.map(t=>` - ${t.urg?'[URGENTE] ':''}${t.t} (${TIPOS[t.tipo]})`).join('\n')||' - Ninguno registrado'}`}).join('\n\n')}
+function render(){
+  const a=$('#app');let o=msg?`<div class="card al" role="alert">${h(msg)}</div>`:'';
+  if(!db&&nueva){a.innerHTML=o+`<h1>Pase de visita</h1><div class="card"><p>Crea una clave para cifrar los datos. Si la olvidas, no se pueden recuperar.</p><label for="p1">Clave (mínimo 8 caracteres)</label><input id="p1" type="password"><label for="p2">Repite la clave</label><input id="p2" type="password"><p><button class="pri" data-a="crear">Crear</button></p></div><div class="card"><p>¿Vienes de otro dispositivo?</p><label class="btn" for="resp">Cargar respaldo</label><input id="resp" type="file" accept=".json,application/json" hidden></div>`;$('#nav').hidden=true;return}
+  if(!db){a.innerHTML=o+`<h1>Pase de visita</h1><div class="card"><label for="pw">Clave</label><input id="pw" type="password"><p><button class="pri" data-a="unlock">Abrir</button> <button data-a="wipe">Olvidé la clave: borrar todo</button></p></div>`;$('#nav').hidden=true;return}
+  $('#nav').hidden=false;
+  o+=cabecera();
+  if(db.demo)o+=`<div class="card mut">Los pacientes son ficticios. <button data-a="nodemo">Quitar ejemplos</button></div>`;
+  const p=db.pts.find(x=>x.id===view.id);
+  if(view.tab==='ini')o+=inicio();
+  else if(view.tab==='pts'&&p){
+    const n=[...p.notas].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+    o+=`<p><button data-a="back">← Pacientes</button></p><h1>${h(p.nombre)}</h1><p class="mono">Cama ${h(p.cama)} · NSS ${h(p.nss)} ${h(p.agregado)}</p><p>${[p.edad,p.peso].filter(Boolean).map(h).join(' · ')}</p><p class="${p.alergias&&!/negad|ningun/i.test(p.alergias)?'al':''}">Alergias: ${h(p.alergias||'sin dato')}</p>
+    ${p.signos?`<p class="mono">Signos ${h(p.signos)}</p>`:''}
+    <h2>Diagnósticos</h2><div class="card">${p.dx.map(d=>`<p>${h(d)}</p>`).join('')||'<p class="mut">Sin diagnósticos.</p>'}</div>
+    ${p.resumen?.length?`<h2>Resumen</h2>${p.resumen.map((x,i)=>`<details class="card" ${i?'':'open'}><summary>${h(x.titulo)}</summary><p style="white-space:pre-line">${h(x.texto)}</p></details>`).join('')}<p class="mut">Secciones tomadas de la nota, sin IA.</p>`:''}
+    <h2>Pendientes</h2><div class="card">${p.tasks.map(t=>taskHTML(p,t)).join('')}<label for="nt">Nuevo pendiente</label><input id="nt"><div class="row" style="margin-top:8px"><select id="ntt" style="width:auto">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="row" style="margin:0"><input type="checkbox" id="ntu" style="width:20px"> Urgente</label><button class="pri" data-a="addtask">Agregar</button></div></div>
+    ${notaHTML(p)}
+    <h2>Evolución</h2>${n.length?n.map((x,i)=>`<details class="card" ${i?'':'open'}><summary>Nota de ${h(x.tipo==='evolucion'?'evolución':x.tipo)} · ${dmy(x.fecha)}</summary><pre>${h(x.texto)}</pre><p><button data-a="copynota" data-v="${p.notas.indexOf(x)}">Copiar nota</button></p></details>`).join('')+'<p class="mut">Notas importadas o capturadas por ti, sin resumen de IA.</p>':'<p class="mut">Sin notas.</p>'}
+    <h2>Laboratorios</h2>${labsHTML(p)}
+    <h2>Imágenes</h2>${p.img.map(x=>`<div class="card"><b>${h(x.titulo)}</b> <span class="mut">${dmy(x.fecha)}</span><p>${h(x.texto)}</p></div>`).join('')}<div class="thumbs">${p.fotos.map(f=>`<img src="${h(f)}" alt="Imagen del paciente" data-a="zoom">`).join('')}</div><p><label class="btn" for="foto">Agregar imagen</label><input id="foto" type="file" accept="image/*" hidden></p>
+    <p><button data-a="delpt">Dar de alta y borrar paciente</button></p>`;
+  }else if(view.tab==='pts'){
+    o+=`<h1>Mis pacientes</h1><p class="mut">${db.pts.length} en la lista</p>`+porCama().map(p=>{const k=p.tasks.filter(t=>!t.done),u=k.filter(t=>t.urg).length;return `<button class="card pt" data-a="open" data-v="${p.id}"><span class="bed">${h(p.cama||'—')}</span><span><b>${h(p.nombre)}</b><br><span class="mut">${h(p.edad)} · ${h(p.dx[0]||'Sin diagnóstico')}</span><br><span class="mut">${k.length} pendientes</span> ${u?`<b class="urg">${u} urgente${u>1?'s':''}</b>`:''}</span></button>`}).join('')+(db.pts.length?'':'<div class="card">Aún no hay pacientes. Importa un PDF.</div>');
+  }else if(view.tab==='pend'){
+    const f=view.f||'pase';
+    o+=`<h1>Pendientes</h1><div class="row">${Object.entries(TIPOS).map(([k,v])=>`<button data-a="filtro" data-v="${k}" class="${f===k?'on':''}">${v}</button>`).join('')}</div><div class="card" style="margin-top:10px">${porCama().flatMap(p=>p.tasks.filter(t=>t.tipo===f).map(t=>({p,t}))).sort((a,b)=>a.t.done-b.t.done||b.t.urg-a.t.urg).map(x=>taskHTML(x.p,x.t,1)).join('')||'<p class="mut">Nada pendiente aquí.</p>'}</div>`;
+  }else if(view.tab==='ent'){
+    o+=`<h1>Entrega de guardia</h1><p><button class="pri" data-a="copy">Copiar</button></p><div class="card"><pre id="ent">${h(entrega())}</pre></div><p class="mut">Contiene datos del paciente. No la pegues en WhatsApp ni en otras apps sin autorización.</p>`;
+  }else{
+    o+=`<h1>${draft?'Revisar datos':'Importar PDF'}</h1>`;
+    if(!draft)o+=`<div class="card"><p>El PDF se lee en tu dispositivo y no se envía a ningún lado.</p><p><label class="btn pri" for="pdf">Elegir PDF de un paciente</label><input id="pdf" type="file" accept="application/pdf" hidden></p><p class="mut">Debe tener texto seleccionable. Los escaneos o fotos no se leen.</p></div>`;
+    else{const d=draft,ex=match(d);
+      o+=`<div class="card"><b>${ex?'Actualiza a: '+h(ex.nombre)+' (cama '+h(ex.cama)+')':'Paciente nuevo'}</b>${d.avisos.map(x=>`<p class="al">${h(x)}</p>`).join('')}
+      ${['nombre','nss','agregado','edad','peso','cama','alergias'].map(k=>`<label for="d_${k}">${k==='nss'?'NSS':k==='agregado'?'Agregado médico':k[0].toUpperCase()+k.slice(1)}</label><input id="d_${k}" data-d="${k}" value="${h(d[k])}">`).join('')}
+      <label for="d_dx">Diagnósticos (uno por renglón)</label><textarea id="d_dx" data-d="dx" rows="3">${h(d.dx.join('\n'))}</textarea>
+      <p class="mut">Leído: ${d.notas.length} notas, ${d.labs.length} resultados, ${d.img.length} reportes de imagen.</p></div>
+      ${labsHTML(d)}
+      ${d.plan.length?`<h2>Del plan más reciente: ¿agregar como pendiente?</h2><div class="card">${d.plan.map((t,i)=>`<label class="task"><input type="checkbox" data-plan="${i}"><div>${h(t)}</div></label>`).join('')}</div>`:''}
+      <div class="row"><button class="pri" data-a="guardar">Guardar paciente</button><button data-a="cancelar">Descartar</button></div>`}
+    o+=`<h2>Protección</h2><div class="card">${clave?'<p>Los datos se guardan cifrados con tu clave.</p>':'<p class="al">Los datos se guardan sin cifrar. Pon una clave antes de usar datos reales.</p><label for="np">Clave nueva (mínimo 8 caracteres)</label><input id="np" type="password"><p><button data-a="setpw">Cifrar con esta clave</button></p>'}<p><button data-a="wipe">Borrar todos los datos</button></p></div><h2>Pasar datos entre dispositivos</h2><div class="card"><p class="mut">El respaldo va cifrado con tu clave. No se sincroniza solo.</p><p><button data-a="respaldo">Guardar respaldo</button></p><label class="row"><input type="checkbox" id="reemp" style="width:20px"> Reemplazar los datos de este dispositivo</label><p><label class="btn" for="resp">Cargar respaldo</label><input id="resp" type="file" accept=".json,application/json" hidden></p></div>`;
+  }
+  a.innerHTML=o;
+  $('#nav').innerHTML=[['ini','Inicio'],['pts','Pacientes'],['pend','Pendientes'],['ent','Entrega'],['imp','Importar']].map(([k,v])=>`<button data-a="tab" data-v="${k}" class="${view.tab===k?'on':''}">${v}</button>`).join('');
+}
+/* un NSS lo comparten hermanos: se exige también agregado y nombre */
+const match=d=>db.pts.find(p=>d.nss&&p.nss===d.nss&&norm(p.agregado)===norm(d.agregado)&&norm(p.nombre)===norm(d.nombre));
+function guardar(){
+  const d=draft;
+  if(!d.nombre.trim()||!d.nss.trim()){msg='Faltan nombre o NSS. Complétalos para identificar al paciente.';return}
+  const sel=[...document.querySelectorAll('[data-plan]:checked')].map(c=>task(d.plan[+c.dataset.plan],'dia'));
+  let p=match(d);
+  if(!p){p={id:uid(),dx:[],notas:[],labs:[],img:[],fotos:[],tasks:[]};db.pts.push(p)}
+  for(const k of ['nombre','nss','agregado','edad','peso','cama','alergias'])if(d[k])p[k]=d[k];else p[k]=p[k]||'';
+  if(d.dx.length)p.dx=d.dx.filter(Boolean);
+  const merge=(a,b,key)=>[...new Map([...a,...b].map(x=>[key(x),x])).values()];
+  for(const k of ['nac','signos'])if(d[k])p[k]=d[k];if(d.resumen?.length)p.resumen=d.resumen;
+  p.notas=merge(p.notas,d.notas.map(({enPlan,...n})=>n),x=>x.fecha+x.tipo+x.texto);
+  p.labs=merge(p.labs,d.labs,x=>x.fecha+x.n);p.img=merge(p.img,d.img,x=>x.fecha+x.titulo);
+  p.tasks.push(...sel.filter(s=>!p.tasks.some(t=>t.t===s.t&&!t.done)));
+  draft=null;view={tab:'pts',id:p.id};save();
+}
+async function leerPDF(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;let text='';
+  for(let i=1;i<=pdf.numPages;i++){
+    const items=(await(await pdf.getPage(i)).getTextContent()).items.filter(x=>x.str.trim());
+    const rows=[];
+    for(const it of items){const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,c:[]});r.c.push(it)}
+    rows.sort((a,b)=>b.y-a.y);
+    for(const r of rows){r.c.sort((a,b)=>a.transform[4]-b.transform[4]);let s='',end=null;for(const c of r.c){const x=c.transform[4];if(end!==null)s+=x-end>18?'  ':x-end>1?' ':'';s+=c.str;end=x+c.width}text+=s+'\n'}
+  }
+  return text;
+}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#zoom')){$('#zoom').hidden=true;return}
+  const b=e.target.closest('[data-a]');if(!b)return;const {a,v}=b.dataset;msg='';
+  const p=db&&db.pts.find(x=>x.id===view.id);
+  // los borrados piden un segundo toque
+  if(['delpt','wipe','nodemo','deltask'].includes(a)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toca otra vez';return}
+  if(a==='tab')view={tab:v};
+  else if(a==='ir')view={tab:'pend',f:v};
+  else if(a==='nuevo'){draft=parse('');view={tab:'imp'}}
+  else if(a==='open')view={tab:'pts',id:v};
+  else if(a==='back')view={tab:'pts'};
+  else if(a==='filtro')view.f=v;
+  else if(a==='zoom'){$('#zoom img').src=b.src;$('#zoom').hidden=false;return}
+  else if(a==='addtask'){const t=$('#nt').value.trim();if(!t)return;p.tasks.push(task(t,$('#ntt').value,$('#ntu').checked));save()}
+  else if(a==='deltask'){const [pi,ti]=v.split(':');const q=db.pts.find(x=>x.id===pi);q.tasks=q.tasks.filter(t=>t.id!==ti);save()}
+  else if(a==='nota'){
+    const b0=p.borrador||{},ks=Object.keys(SOAP).filter(k=>b0[k]?.trim());
+    if(!ks.length){msg='La nota está vacía.';render();scrollTo(0,0);return}
+    p.notas.push({fecha:hoy(),tipo:'evolucion',texto:ks.map(k=>`${SOAP[k].split(' (')[0]}: ${b0[k].trim()}`).join('\n')});
+    if($('#n_pend').checked&&b0.p)b0.p.split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>p.tasks.push(task(t,'dia')));
+    delete p.borrador;save()}
+  else if(a==='copynota'){const t=notaTxt(p.notas[+v]);try{await navigator.clipboard.writeText(t);b.textContent='Copiada'}catch{getSelection().selectAllChildren(b.closest('details').querySelector('pre'));b.textContent='Seleccionada, cópiala'}return}
+  else if(a==='delpt'){db.pts=db.pts.filter(x=>x!==p);view={tab:'pts'};save()}
+  else if(a==='nodemo'){db.pts=db.pts.filter(x=>!['e1','e2'].includes(x.id));db.demo=false;view={tab:'imp'};save()}
+  else if(a==='wipe'){try{localStorage.removeItem(KEY)}catch{}location.reload();return}
+  else if(a==='guardar')guardar();
+  else if(a==='cancelar')draft=null;
+  else if(a==='setpw'){const w=$('#np').value;if(w.length<8)msg='La clave necesita al menos 8 caracteres.';else{salt=crypto.getRandomValues(new Uint8Array(16));clave=await derive(w,salt);save()}}
+  else if(a==='unlock'){try{const j=JSON.parse(localStorage.getItem(KEY));salt=ub(j.s);const k=await derive($('#pw').value,salt);const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(j.iv)},k,ub(j.c));db=JSON.parse(new TextDecoder().decode(t));clave=k}catch{msg='Clave incorrecta.'}}
+  else if(a==='crear'){const w=$('#p1').value;if(w.length<8)msg='La clave necesita al menos 8 caracteres.';else if(w!==$('#p2').value)msg='Las claves no coinciden.';else{salt=crypto.getRandomValues(new Uint8Array(16));clave=await derive(w,salt);db={pts:[]};nueva=false;save();navigator.storage?.persist?.()}}
+  else if(a==='respaldo'){await cola;const u=URL.createObjectURL(new Blob([localStorage.getItem(KEY)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=`respaldo pase ${hoy()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(entrega());b.textContent='Copiado'}catch{getSelection().selectAllChildren($('#ent'));b.textContent='Seleccionado, cópialo'}return}
+  render();
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.d;if(k&&draft)draft[k]=k==='dx'?e.target.value.split('\n'):e.target.value;
+  const n=e.target.dataset.n;if(n){const p=db.pts.find(x=>x.id===view.id);(p.borrador||(p.borrador={}))[n]=e.target.value;save()}});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.dataset.chk){const [pi,ti]=t.dataset.chk.split(':');db.pts.find(x=>x.id===pi).tasks.find(x=>x.id===ti).done=t.checked;save();render()}
+  else if(t.id==='pdf'&&t.files[0]){msg='';try{const text=await leerPDF(t.files[0]);if(text.trim().length<20)msg='Este PDF no tiene texto seleccionable (parece escaneado).';else draft=parse(text)}catch(err){msg='No se pudo leer el PDF. Revisa que no tenga contraseña.'}render()}
+  else if(t.id==='resp'&&t.files[0]){
+    if(!nueva&&!$('#reemp').checked){msg='Marca la casilla para reemplazar los datos de este dispositivo.';t.value='';render();scrollTo(0,0);return}
+    try{const txt=await t.files[0].text(),j=JSON.parse(txt);if(!(j.enc&&j.s&&j.iv&&j.c))throw 0;await cola;localStorage.setItem(KEY,txt);location.reload()}catch{msg='Ese archivo no es un respaldo válido.';render()}}
+  else if(t.id==='foto'&&t.files[0]){const p=db.pts.find(x=>x.id===view.id);try{const bm=await createImageBitmap(t.files[0]),s=Math.min(1,1000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=bm.width*s;c.height=bm.height*s;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);p.fotos.push(c.toDataURL('image/jpeg',.8));save()}catch{msg='No se pudo abrir la imagen.'}render()}
+});
+(()=>{let raw=null;try{raw=localStorage.getItem(KEY)}catch{}
+  db=null;nueva=!raw;render()})();
+let oculto=0;
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)oculto=Date.now();else if(clave&&oculto&&Date.now()-oculto>5*60000){await cola;location.reload()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
